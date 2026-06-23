@@ -1,0 +1,60 @@
+# Metadata-driven table configuration.
+#
+# Use uppercase Oracle names unless your Oracle objects were created as quoted,
+# case-sensitive identifiers.
+#
+# primary_key may be either a string or a list for composite keys.
+# cdc_columns should include the columns you want materialized in DuckDB.
+# For CDC tables, include all columns needed to reconstruct the final row.
+
+reference_tables:
+  - schema: ODS
+    name: CONTAINERSTATUS
+    primary_key: CONTAINERSTATUSID
+    batch_size: 10000
+    enabled: true
+
+  - schema: ODS
+    name: CONTAINERLEVEL
+    primary_key: CONTAINERLEVELID
+    batch_size: 10000
+    enabled: true
+
+# Daily tables can be handled as replace, merge-by-timestamp, or snapshot refresh.
+# This starter uses full replace for simplicity unless you extend oracle.py with
+# timestamp incremental extraction.
+daily_tables:
+  - schema: ODS
+    name: EMPLOYEES
+    primary_key: EMPLOYEE_ID
+    date_col: LAST_UPDATED_AT
+    batch_size: 10000
+    enabled: true
+
+cdc_tables:
+  - schema: ODS
+    name: CONTAINER
+    primary_key: CONTAINERID
+    batch_size: 10000
+    enabled: true
+    cdc_columns:
+      - CONTAINERID
+      - CUSTOMER_ID
+      - STATUS
+      - AMOUNT
+      - UPDATED_AT
+
+  - schema: ODS
+    name: MFGORDER
+    primary_key:
+      - MFGORDERID
+      - LINE_ID
+    batch_size: 10000
+    enabled: true
+    cdc_columns:
+      - MFGORDERID
+      - LINE_ID
+      - PRODUCT_ID
+      - QUANTITY
+      - UNIT_PRICE
+      - UPDATED_AT
